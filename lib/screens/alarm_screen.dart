@@ -58,6 +58,10 @@ class AlarmScreen extends StatelessWidget {
                 ),
                 onPressed: () {
                   // aquí puedes acceder a provider.range, provider.lowAlarm, provider.highAlarm
+                  // print(provider.highAlarm);
+                  // print(provider.lowAlarm);
+                  // print(provider.range.start);
+                  // print(provider.range.end);
                 },
                 child: const Text(
                   'Guardar cambios',
