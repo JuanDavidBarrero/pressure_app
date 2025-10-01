@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pressure_monitor_app/provider/current_pressure_provider.dart';
 import 'package:pressure_monitor_app/provider/navigation_provider.dart';
 import 'package:pressure_monitor_app/provider/sensor_provider.dart';
 import 'package:pressure_monitor_app/provider/slider_pressure_provider.dart';
@@ -12,6 +13,7 @@ void main() {
         ChangeNotifierProvider(create: (_) => NavigationProvider()),
         ChangeNotifierProvider(create: (_) => SliderPressureProvider()),
         ChangeNotifierProvider(create: (_) => TireSensorProvider()),
+        ChangeNotifierProvider(create: (_) => CurrentPressureProvider()),
       ],
       child: MyApp(),
     ),
