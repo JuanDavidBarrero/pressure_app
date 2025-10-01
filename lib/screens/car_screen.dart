@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:pressure_monitor_app/components/pressure_gauge.dart';
+import 'package:pressure_monitor_app/provider/current_pressure_provider.dart';
+import 'package:pressure_monitor_app/provider/slider_pressure_provider.dart';
 
 class CarScreen extends StatelessWidget {
   const CarScreen({super.key});
@@ -7,6 +10,9 @@ class CarScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double containerSize = MediaQuery.of(context).size.width * 0.9;
+
+    final currentProvider = Provider.of<CurrentPressureProvider>(context);
+    final sliderProvider = Provider.of<SliderPressureProvider>(context);
 
     return Center(
       child: SizedBox(
@@ -47,22 +53,38 @@ class CarScreen extends StatelessWidget {
                     Positioned(
                       top: containerSize * 0.04,
                       left: containerSize * 0.04,
-                      child: const PressureGauge(value: 25),
+                      child: PressureGauge(
+                        tireName: 'frontLeft',
+                        currentProvider: currentProvider,
+                        sliderProvider: sliderProvider,
+                      ),
                     ),
                     Positioned(
                       top: containerSize * 0.04,
                       right: containerSize * 0.04,
-                      child: const PressureGauge(value: 33),
+                      child: PressureGauge(
+                        tireName: 'frontRight',
+                        currentProvider: currentProvider,
+                        sliderProvider: sliderProvider,
+                      ),
                     ),
                     Positioned(
                       bottom: containerSize * 0.04,
                       left: containerSize * 0.04,
-                      child: const PressureGauge(value: 33),
+                      child: PressureGauge(
+                        tireName: 'rearLeft',
+                        currentProvider: currentProvider,
+                        sliderProvider: sliderProvider,
+                      ),
                     ),
                     Positioned(
                       bottom: containerSize * 0.04,
                       right: containerSize * 0.04,
-                      child: const PressureGauge(value: 36),
+                      child: PressureGauge(
+                        tireName: 'rearRight',
+                        currentProvider: currentProvider,
+                        sliderProvider: sliderProvider,
+                      ),
                     ),
                   ],
                 ),

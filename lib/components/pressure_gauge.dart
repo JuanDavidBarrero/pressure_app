@@ -1,37 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/percent_indicator.dart';
+import 'package:pressure_monitor_app/provider/current_pressure_provider.dart';
+import 'package:pressure_monitor_app/provider/slider_pressure_provider.dart';
 
 class PressureGauge extends StatelessWidget {
-  final double value;
+  final String tireName; // Llanta a la que corresponde este gauge
+  final CurrentPressureProvider currentProvider;
+  final SliderPressureProvider sliderProvider;
 
   const PressureGauge({
     super.key,
-    required this.value,
+    required this.tireName,
+    required this.currentProvider,
+    required this.sliderProvider,
   });
-  Color _getColor(double value) {
-    if (value >= 30 && value <= 35) {
-      return const Color.fromARGB(255, 34, 150, 243); // gris azulado
+
+  Color _getColor(double value, double min, double max) {
+    if (value >= min && value <= max) {
+      return const Color.fromARGB(255, 34, 150, 243); // azul/gris OK
     }
-    return const Color.fromARGB(255, 233, 60, 60); // rojo brillante
+    return const Color.fromARGB(255, 233, 60, 60); // rojo fuera de rango
   }
 
   double _getPercent(double value) {
-    // Escala lineal sobre 50 PSI (puedes ajustar el máximo si quieres)
     return (value / 50).clamp(0, 1);
   }
 
   @override
   Widget build(BuildContext context) {
+    final currentValue = currentProvider.getPressure(tireName) ?? 0;
+    final range = sliderProvider.range;
+
     return CircularPercentIndicator(
       radius: 50.0,
       lineWidth: 10.0,
-      percent: _getPercent(value),
+      percent: _getPercent(currentValue),
       center: RichText(
         text: TextSpan(
           style: const TextStyle(color: Colors.white, fontSize: 24),
           children: [
             TextSpan(
-              text: value.toStringAsFixed(0),
+              text: currentValue.toStringAsFixed(0),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 28),
             ),
             const TextSpan(
@@ -41,7 +50,7 @@ class PressureGauge extends StatelessWidget {
           ],
         ),
       ),
-      progressColor: _getColor(value),
+      progressColor: _getColor(currentValue, range.start, range.end),
       backgroundColor: Colors.grey.shade800,
       circularStrokeCap: CircularStrokeCap.round,
     );

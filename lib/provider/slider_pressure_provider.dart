@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class SliderPressureProvider extends ChangeNotifier {
-  RangeValues _range = const RangeValues(30, 40);
+  RangeValues _range = const RangeValues(25, 35);
   bool _highAlarm = false;
   bool _lowAlarm = false;
 
