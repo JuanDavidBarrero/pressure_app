@@ -1,11 +1,41 @@
+import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:pressure_monitor_app/components/pressure_gauge.dart';
 import 'package:pressure_monitor_app/provider/current_pressure_provider.dart';
 import 'package:pressure_monitor_app/provider/slider_pressure_provider.dart';
 
-class CarScreen extends StatelessWidget {
+class CarScreen extends StatefulWidget {
   const CarScreen({super.key});
+
+  @override
+  State<CarScreen> createState() => _CarScreenState();
+}
+
+class _CarScreenState extends State<CarScreen> {
+  Timer? _timer;
+  final _random = Random();
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Cada 10 segundos actualiza las presiones con valores aleatorios
+    _timer = Timer.periodic(const Duration(seconds: 20), (timer) {
+      final provider = context.read<CurrentPressureProvider>();
+      provider.updatePressure("frontLeft", _random.nextInt(50).toDouble());
+      provider.updatePressure("frontRight", _random.nextInt(50).toDouble());
+      provider.updatePressure("rearLeft", _random.nextInt(50).toDouble());
+      provider.updatePressure("rearRight", _random.nextInt(50).toDouble());
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel(); // Cancela el timer cuando se destruye la pantalla
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

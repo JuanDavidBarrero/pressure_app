@@ -35,6 +35,9 @@ class PressureGauge extends StatelessWidget {
       radius: 50.0,
       lineWidth: 10.0,
       percent: _getPercent(currentValue),
+      animation: true, // activa la animación
+      animateFromLastPercent: true, // hace que se mueva desde el valor anterior
+      animationDuration: 800, // duración en ms (0.8s)
       center: RichText(
         text: TextSpan(
           style: const TextStyle(color: Colors.white, fontSize: 24),
