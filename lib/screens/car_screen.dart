@@ -22,7 +22,7 @@ class _CarScreenState extends State<CarScreen> {
     super.initState();
 
     // Cada 10 segundos actualiza las presiones con valores aleatorios
-    _timer = Timer.periodic(const Duration(seconds: 20), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 50), (timer) {
       final provider = context.read<CurrentPressureProvider>();
       provider.updatePressure("frontLeft", _random.nextInt(50).toDouble());
       provider.updatePressure("frontRight", _random.nextInt(50).toDouble());
