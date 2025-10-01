@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pressure_monitor_app/provider/navigation_provider.dart';
+import 'package:pressure_monitor_app/provider/slider_pressure_provider.dart';
 import 'package:pressure_monitor_app/screens/main_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -8,8 +9,9 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => NavigationProvider()),
+        ChangeNotifierProvider(create: (_) => SliderPressureProvider()),
       ],
-      child: const MyApp(),
+      child: MyApp(),
     ),
   );
 }

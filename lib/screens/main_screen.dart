@@ -15,7 +15,7 @@ class MainScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final navigationProvider = Provider.of<NavigationProvider>(context);
 
-    const List<Widget> screens = [
+    List<Widget> screens = [
       CarScreen(),
       AlarmScreen(),
       SensorScreen(),
