@@ -1,20 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:pressure_monitor_app/components/sensor_tile.dart';
 import 'package:pressure_monitor_app/components/available_sensor_item.dart';
 import 'package:pressure_monitor_app/components/available_sensors_list.dart';
-import 'package:pressure_monitor_app/components/sensor_tile.dart';
+import 'package:pressure_monitor_app/provider/sensor_provider.dart';
 
 class SensorScreen extends StatelessWidget {
   const SensorScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<TireSensorProvider>(context);
+
+    final List<AvailableSensor> mockSensors = [
+      AvailableSensor(id: 'A1B2C3D4', signal: 'Fuerte'),
+      AvailableSensor(id: 'E5F6G7H8', signal: 'Media'),
+      AvailableSensor(id: 'I9J0K1L2', signal: 'Débil'),
+      AvailableSensor(id: 'M3N4O5P6', signal: 'Fuerte'),
+    ];
+
     return Center(
       child: SizedBox(
-        width: MediaQuery.of(context).size.width * 0.9, // ancho controlado
+        width: MediaQuery.of(context).size.width * 0.9,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const SizedBox(height: 16),
             const Text(
               'Asignar sensores',
               style: TextStyle(
@@ -32,31 +43,29 @@ class SensorScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            const SensorTile(
-              isAssigned: true,
-              title: 'Llanta delantera izquierda',
-              subtitle: 'Sensor ID: 7D8S9F0A',
-            ),
-            const SensorTile(
-              isAssigned: true,
-              title: 'Llanta delantera izquierda',
-              subtitle: 'Sensor ID: 7D8S9F0A',
+            SensorTile(
+              tireName: 'Llanta delantera izquierda',
+              provider: provider,
+              onScan: () => showAvailableSensorsSheet(
+                  context, provider, 'Llanta delantera izquierda', mockSensors),
             ),
             SensorTile(
-              isAssigned: false,
-              title: 'Llanta delantera derecha',
-              subtitle: 'Sensor ID: 4F3G2H1J',
-              onScan: () {
-                showAvailableSensorsSheet(context);
-              },
+              tireName: 'Llanta delantera derecha',
+              provider: provider,
+              onScan: () => showAvailableSensorsSheet(
+                  context, provider, 'Llanta delantera derecha', mockSensors),
             ),
             SensorTile(
-              isAssigned: false,
-              title: 'Llanta delantera derecha',
-              subtitle: 'Sensor ID: 4F3G2H1J',
-              onScan: () {
-                showAvailableSensorsSheet(context);
-              },
+              tireName: 'Llanta trasera izquierda',
+              provider: provider,
+              onScan: () => showAvailableSensorsSheet(
+                  context, provider, 'Llanta trasera izquierda', mockSensors),
+            ),
+            SensorTile(
+              tireName: 'Llanta trasera derecha',
+              provider: provider,
+              onScan: () => showAvailableSensorsSheet(
+                  context, provider, 'Llanta trasera derecha', mockSensors),
             ),
           ],
         ),
@@ -64,36 +73,31 @@ class SensorScreen extends StatelessWidget {
     );
   }
 
-  void showAvailableSensorsSheet(BuildContext context) {
-    // --- DATOS DE EJEMPLO (Mocking the list from the image) ---
-    final List<AvailableSensor> mockSensors = [
-      AvailableSensor(id: 'A1B2C3D4', signal: 'Fuerte'),
-      AvailableSensor(id: 'E5F6G7H8', signal: 'Media'),
-      AvailableSensor(id: 'I9J0K1L2', signal: 'Débil'),
-      AvailableSensor(id: 'M3N4O5P6', signal: 'Fuerte'),
-    ];
-    // ---------------------------------------------------------
-
+  void showAvailableSensorsSheet(
+      BuildContext context,
+      TireSensorProvider provider,
+      String tireName,
+      List<AvailableSensor> availableSensors) {
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true, // Permite que la hoja tome una altura dinámica
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      // isDismissible: true es el valor por defecto, permite cerrar al hacer click fuera.
-      // Si quieres que sea obligatorio presionar un botón, pon isDismissible: false.
       builder: (context) {
         return Padding(
           padding:
               EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
           child: AvailableSensorsList(
-            availableSensors: mockSensors,
+            availableSensors: availableSensors,
             onRescan: () {
               print('Iniciando nuevo escaneo de sensores...');
-              // Aquí iría la lógica para actualizar la lista de sensores
+              // print(provider.tires
+              //     .map((t) =>
+              //         '[${t.tireName}: ${t.isAssigned ? "Sensor ${t.sensorId}" : "Ninguno"}]')
+              //     .join(' | '));
             },
             onPair: (sensor) {
-              print(
-                  'VINCULANDO Sensor ID: ${sensor.id} a la llanta seleccionada.');
-              // Aquí iría la lógica de vinculación real
+              print('Asignando sensor ${sensor.id} a la llanta $tireName');
+              provider.assignSensor(tireName, sensor.id);
             },
           ),
         );
