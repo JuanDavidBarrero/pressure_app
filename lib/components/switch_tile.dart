@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
-class SwitchTile extends StatefulWidget {
+class SwitchTile extends StatelessWidget {
   final String title;
   final String subtitle;
+  final bool value; // current value from provider
+  final Function(bool) onChanged; // callback to update provider
 
-  const SwitchTile({super.key, required this.title, required this.subtitle});
-
-  @override
-  State<SwitchTile> createState() => _SwitchTileState();
-}
-
-class _SwitchTileState extends State<SwitchTile> {
-  bool isSwitched = false;
+  const SwitchTile({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,26 +24,22 @@ class _SwitchTileState extends State<SwitchTile> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: ListTile(
-        contentPadding: EdgeInsets.zero, // elimina el padding extra
-        dense: true, // hace el ListTile más compacto
+        contentPadding: EdgeInsets.zero,
+        dense: true,
         title: Text(
-          widget.title,
+          title,
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
         ),
         subtitle: Text(
-          widget.subtitle,
+          subtitle,
           style: const TextStyle(color: Colors.white70),
         ),
         trailing: Switch(
-          value: isSwitched,
-          onChanged: (value) {
-            setState(() {
-              isSwitched = value;
-            });
-          },
+          value: value,
+          onChanged: onChanged, // call provider method
         ),
       ),
     );

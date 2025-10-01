@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:pressure_monitor_app/provider/slider_pressure_provider.dart';
 
 class PressureRangeSlider extends StatefulWidget {
-  const PressureRangeSlider({super.key});
+  final SliderPressureProvider provider; // recibir provider
+
+  const PressureRangeSlider({super.key, required this.provider});
 
   @override
   State<PressureRangeSlider> createState() => _PressureRangeSliderState();
 }
 
 class _PressureRangeSliderState extends State<PressureRangeSlider> {
-  RangeValues _currentRange = const RangeValues(30, 40);
-
   @override
   Widget build(BuildContext context) {
+    final provider = widget.provider; // acceder al provider pasado
+    RangeValues currentRange = provider.range;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -33,25 +37,21 @@ class _PressureRangeSliderState extends State<PressureRangeSlider> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("${_currentRange.start.toStringAsFixed(0)} PSI",
+                  Text("${currentRange.start.toStringAsFixed(0)} PSI",
                       style: const TextStyle(color: Colors.white)),
-                  Text("${_currentRange.end.toStringAsFixed(0)} PSI",
+                  Text("${currentRange.end.toStringAsFixed(0)} PSI",
                       style: const TextStyle(color: Colors.white)),
                 ],
               ),
               RangeSlider(
-                values: _currentRange,
+                values: currentRange,
                 min: 0,
                 max: 60,
-                divisions: 100, // pasos de 1 PSI
+                divisions: 60,
                 activeColor: Colors.blueAccent,
                 inactiveColor: Colors.grey[700],
                 onChanged: (RangeValues values) {
-                  setState(() {
-                    _currentRange = values;
-                  });
-                  // print(
-                  // "Min: ${values.start.toStringAsFixed(0)} PSI - Max: ${values.end.toStringAsFixed(0)} PSI");
+                  provider.setRange(values);
                 },
               ),
             ],
