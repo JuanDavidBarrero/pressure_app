@@ -17,7 +17,7 @@ class SensorScreen extends StatelessWidget {
     return Center(
       child: Container(
         width: MediaQuery.of(context).size.width * 0.9,
-        height: MediaQuery.of(context).size.height * 0.85,
+        height: MediaQuery.of(context).size.height * 0.8,
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,7 +26,7 @@ class SensorScreen extends StatelessWidget {
               'Asignar sensores',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 30,
+                fontSize: 25,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -35,10 +35,9 @@ class SensorScreen extends StatelessWidget {
               'Escanea los sensores y asígnalos a la llanta correspondiente',
               style: TextStyle(
                 color: Colors.grey.shade400,
-                fontSize: 14,
+                fontSize: 12,
               ),
             ),
-            const SizedBox(height: 16),
             Expanded(
               child: ListView(
                 children: [
