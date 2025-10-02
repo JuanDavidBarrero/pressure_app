@@ -7,17 +7,24 @@ import 'package:pressure_monitor_app/provider/slider_pressure_provider.dart';
 import 'package:pressure_monitor_app/screens/main_screen.dart';
 import 'package:provider/provider.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Crear provider y cargar valores guardados
+  final tireProvider = TireSensorProvider();
+  await tireProvider.loadSensorsFromPrefs();
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => NavigationProvider()),
         ChangeNotifierProvider(create: (_) => SliderPressureProvider()),
-        ChangeNotifierProvider(create: (_) => TireSensorProvider()),
+        ChangeNotifierProvider.value(
+            value: tireProvider), // provider ya cargado
         ChangeNotifierProvider(create: (_) => CurrentPressureProvider()),
         ChangeNotifierProvider(create: (_) => BleProvider()),
       ],
-      child: MyApp(),
+      child: const MyApp(),
     ),
   );
 }

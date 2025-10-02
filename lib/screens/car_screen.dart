@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:pressure_monitor_app/provider/ble_provider.dart';
+import 'package:pressure_monitor_app/shared/app_preferences.dart';
 import 'package:provider/provider.dart';
 import 'package:pressure_monitor_app/components/pressure_gauge.dart';
 import 'package:pressure_monitor_app/provider/current_pressure_provider.dart';
@@ -16,12 +18,18 @@ class CarScreen extends StatefulWidget {
 class _CarScreenState extends State<CarScreen> {
   Timer? _timer;
   final _random = Random();
+  bool _bleRunning = true; // Estado del BLE
 
   @override
   void initState() {
     super.initState();
 
-    // Cada 10 segundos actualiza las presiones con valores aleatorios
+    AppPreferences().getBleRunning().then((value) {
+      setState(() {
+        _bleRunning = value;
+      });
+    });
+
     _timer = Timer.periodic(const Duration(seconds: 50), (timer) {
       final provider = context.read<CurrentPressureProvider>();
       provider.updatePressure("frontLeft", _random.nextInt(50).toDouble());
@@ -33,23 +41,37 @@ class _CarScreenState extends State<CarScreen> {
 
   @override
   void dispose() {
-    _timer?.cancel(); // Cancela el timer cuando se destruye la pantalla
+    _timer?.cancel();
     super.dispose();
+  }
+
+  void _toggleBle() async {
+    final bleProvider = context.read<BleProvider>();
+    if (_bleRunning) {
+      // bleProvider.stopScan();
+      print("BLE detenido");
+    } else {
+      bleProvider.printTireDevices();
+      print("BLE iniciado");
+    }
+    setState(() {
+      _bleRunning = !_bleRunning;
+    });
+
+    await AppPreferences().setBleRunning(_bleRunning);
   }
 
   @override
   Widget build(BuildContext context) {
     final double containerSize = MediaQuery.of(context).size.width * 0.9;
-
     final currentProvider = Provider.of<CurrentPressureProvider>(context);
     final sliderProvider = Provider.of<SliderPressureProvider>(context);
 
     return Center(
-      child: SizedBox(
-        width: containerSize,
+      child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const Text(
               'Presión actual',
@@ -59,7 +81,7 @@ class _CarScreenState extends State<CarScreen> {
                 color: Colors.white,
               ),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 20),
             Center(
               child: Container(
                 width: containerSize,
@@ -120,8 +142,36 @@ class _CarScreenState extends State<CarScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 20),
+            startButton(),
           ],
         ),
+      ),
+    );
+  }
+
+  ElevatedButton startButton() {
+    return ElevatedButton.icon(
+      onPressed: _toggleBle,
+      icon: const Icon(
+        Icons.power_settings_new,
+        size: 24, // ícono un poco más grande
+        color: Colors.white,
+      ),
+      label: Text(
+        _bleRunning ? 'Detener lecturas' : 'Iniciar monitoreo',
+        style: const TextStyle(
+            fontSize: 18, color: Colors.white), // texto más grande
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor:
+            _bleRunning ? const Color(0xFF27272A) : const Color(0xFF1173D4),
+        padding: const EdgeInsets.symmetric(
+            horizontal: 36, vertical: 20), // más ancho y alto
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(40),
+        ),
+        elevation: 0,
       ),
     );
   }

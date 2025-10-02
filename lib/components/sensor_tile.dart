@@ -18,7 +18,7 @@ class SensorTile extends StatelessWidget {
     final tire = provider.getTire(tireName);
 
     return SizedBox(
-      height: 120,
+      height: 140,
       child: Card(
         color: const Color(0xFF1E293B),
         shape: RoundedRectangleBorder(

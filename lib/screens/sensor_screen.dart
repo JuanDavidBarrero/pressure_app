@@ -15,13 +15,13 @@ class SensorScreen extends StatelessWidget {
     final bleprovider = Provider.of<BleProvider>(context);
 
     return Center(
-      child: SizedBox(
+      child: Container(
         width: MediaQuery.of(context).size.width * 0.9,
-        height: MediaQuery.of(context).size.height * 0.8,
+        height: MediaQuery.of(context).size.height * 0.85,
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 16),
             const Text(
               'Asignar sensores',
               style: TextStyle(
@@ -39,29 +39,35 @@ class SensorScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            SensorTile(
-              tireName: 'Llanta delantera izquierda',
-              provider: provider,
-              onScan: () => showAvailableSensorsSheet(
-                  context, provider, bleprovider, 'Llanta delantera izquierda'),
-            ),
-            SensorTile(
-              tireName: 'Llanta delantera derecha',
-              provider: provider,
-              onScan: () => showAvailableSensorsSheet(
-                  context, provider, bleprovider, 'Llanta delantera derecha'),
-            ),
-            SensorTile(
-              tireName: 'Llanta trasera izquierda',
-              provider: provider,
-              onScan: () => showAvailableSensorsSheet(
-                  context, provider, bleprovider, 'Llanta trasera izquierda'),
-            ),
-            SensorTile(
-              tireName: 'Llanta trasera derecha',
-              provider: provider,
-              onScan: () => showAvailableSensorsSheet(
-                  context, provider, bleprovider, 'Llanta trasera derecha'),
+            Expanded(
+              child: ListView(
+                children: [
+                  SensorTile(
+                    tireName: 'Llanta delantera izquierda',
+                    provider: provider,
+                    onScan: () => showAvailableSensorsSheet(context, provider,
+                        bleprovider, 'Llanta delantera izquierda'),
+                  ),
+                  SensorTile(
+                    tireName: 'Llanta delantera derecha',
+                    provider: provider,
+                    onScan: () => showAvailableSensorsSheet(context, provider,
+                        bleprovider, 'Llanta delantera derecha'),
+                  ),
+                  SensorTile(
+                    tireName: 'Llanta trasera izquierda',
+                    provider: provider,
+                    onScan: () => showAvailableSensorsSheet(context, provider,
+                        bleprovider, 'Llanta trasera izquierda'),
+                  ),
+                  SensorTile(
+                    tireName: 'Llanta trasera derecha',
+                    provider: provider,
+                    onScan: () => showAvailableSensorsSheet(context, provider,
+                        bleprovider, 'Llanta trasera derecha'),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -85,8 +91,9 @@ class SensorScreen extends StatelessWidget {
               final List<AvailableSensor> availableSensors =
                   ble.discoveredDevices.entries.map((entry) {
                 final device = entry.value;
-                final name =
-                    device.localName.isNotEmpty ? device.localName : entry.key;
+                final name = device.platformName.isNotEmpty
+                    ? device.platformName
+                    : entry.key;
                 return AvailableSensor(
                   id: entry.key,
                   signal: name,
@@ -94,19 +101,18 @@ class SensorScreen extends StatelessWidget {
               }).toList();
 
               return AvailableSensorsList(
-                availableSensors: availableSensors,
-                onRescan: () async {
-                  print('=============================================');
-                  print('Iniciando nuevo escaneo de sensores...');
-                  print('=============================================');
+                  availableSensors: availableSensors,
+                  onRescan: () async {
+                    print('=============================================');
+                    print('Iniciando nuevo escaneo de sensores...');
+                    print('=============================================');
 
-                  await bleprovider.discoverDevices();
-                },
-                onPair: (sensor) {
-                  print('Asignando sensor ${sensor.id} a la llanta $tireName');
-                  provider.assignSensor(tireName, sensor.id);
-                },
-              );
+                    await bleprovider.discoverDevices();
+                  },
+                  onPair: (sensor) {
+                    provider.assignSensor(tireName, sensor.id);
+                    print('Asignado sensor ${sensor.id} a $tireName');
+                  });
             },
           ),
         );

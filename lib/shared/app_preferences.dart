@@ -2,12 +2,43 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class AppPreferences {
   // Keys
+  static const String _bleRunningKey = "bleRunning";
   static const String _alarmThMinKey = "alarmThMin";
   static const String _alarmThMaxKey = "alarmThMax";
   static const String _alarmNotifyMinKey = "alarmNotifyMin";
   static const String _alarmNotifyMaxKey = "alarmNotifyMax";
+  static const String _macUpperRightWheelKey = "macUpperRightWheel";
+  static const String _macUpperLeftWheelKey = "macUpperLeftWheel";
+  static const String _macBottomRightWheelKey = "macBottomRightWheel";
+  static const String _macBottomLeftWheelKey = "macBottomLeftWheel";
 
   // ---- Setters ----
+
+  Future<void> setBleRunning(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_bleRunningKey, value);
+  }
+
+  static Future<void> setMacUpperRightWheel(String value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_macUpperRightWheelKey, value);
+  }
+
+  static Future<void> setMacUpperLeftWheel(String value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_macUpperLeftWheelKey, value);
+  }
+
+  static Future<void> setMacBottomRightWheel(String value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_macBottomRightWheelKey, value);
+  }
+
+  static Future<void> setMacBottomLeftWheel(String value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_macBottomLeftWheelKey, value);
+  }
+
   static Future<void> setAlarmThMin(double value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(_alarmThMinKey, value);
@@ -47,5 +78,30 @@ class AppPreferences {
   static Future<bool> getAlarmNotifyMax() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_alarmNotifyMaxKey) ?? false;
+  }
+
+  static Future<String> getMacUpperRightWheel() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_macUpperRightWheelKey) ?? "";
+  }
+
+  static Future<String> getMacUpperLeftWheel() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_macUpperLeftWheelKey) ?? "";
+  }
+
+  static Future<String> getMacBottomRightWheel() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_macBottomRightWheelKey) ?? "";
+  }
+
+  static Future<String> getMacBottomLeftWheel() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_macBottomLeftWheelKey) ?? "";
+  }
+
+  Future<bool> getBleRunning() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_bleRunningKey) ?? true; // valor por defecto true
   }
 }

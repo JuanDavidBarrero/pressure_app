@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:pressure_monitor_app/shared/app_preferences.dart';
 
 class BleProvider extends ChangeNotifier {
   final Map<String, String?> _tireDevices = {
@@ -9,6 +10,40 @@ class BleProvider extends ChangeNotifier {
     "llanta_trasera_derecha": null,
     "llanta_trasera_izquierda": null,
   };
+
+  BleProvider() {
+    _loadSavedTireIds();
+  }
+
+  Future<void> _loadSavedTireIds() async {
+    final upperLeft = await AppPreferences.getMacUpperLeftWheel();
+    final upperRight = await AppPreferences.getMacUpperRightWheel();
+    final bottomLeft = await AppPreferences.getMacBottomLeftWheel();
+    final bottomRight = await AppPreferences.getMacBottomRightWheel();
+
+    if (upperLeft.isNotEmpty) {
+      _tireDevices["llanta_delantera_izquierda"] = upperLeft;
+    }
+    if (upperRight.isNotEmpty) {
+      _tireDevices["llanta_delantera_derecha"] = upperRight;
+    }
+    if (bottomLeft.isNotEmpty) {
+      _tireDevices["llanta_trasera_izquierda"] = bottomLeft;
+    }
+    if (bottomRight.isNotEmpty) {
+      _tireDevices["llanta_trasera_derecha"] = bottomRight;
+    }
+
+    notifyListeners();
+  }
+
+  void printTireDevices() {
+    debugPrint("------ Estado de llantas ------");
+    _tireDevices.forEach((key, value) {
+      debugPrint("$key: ${value ?? 'No asignado'}");
+    });
+    debugPrint("-------------------------------");
+  }
 
   final Map<String, ScanResult> _foundTires = {};
   Map<String, ScanResult> get foundTires => _foundTires;
@@ -65,9 +100,9 @@ class BleProvider extends ChangeNotifier {
               !_discoveredDevices.containsKey(deviceId)) {
             _discoveredDevices[deviceId] = r.device;
 
-            final localName = r.advertisementData.localName.isEmpty
+            final localName = r.advertisementData.advName.isEmpty
                 ? 'N/A'
-                : r.advertisementData.localName;
+                : r.advertisementData.advName;
 
             debugPrint(
                 "Dispositivo encontrado: MAC=$deviceId, Nombre=$localName");
@@ -113,7 +148,7 @@ class BleProvider extends ChangeNotifier {
             debugPrint("ID/MAC: $deviceId");
             debugPrint("RSSI: ${r.rssi}");
 
-            debugPrint("Nombre del Dispositivo (LocalName): ${data.localName}");
+            debugPrint("Nombre del Dispositivo (LocalName): ${data.advName}");
             debugPrint("Manufacturer Data: ${data.manufacturerData}");
             debugPrint("Service Data: ${data.serviceData}");
             debugPrint("----------------------------------");
