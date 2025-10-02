@@ -134,6 +134,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_blue_plus:
+    dependency: "direct main"
+    description:
+      name: flutter_blue_plus
+      sha256: "228d5cb88414938a6ee9c16e535389ba889d088de4a33e4ee31dc339fc9cc373"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.15.2"
   flutter_launcher_icons:
     dependency: "direct main"
     description:

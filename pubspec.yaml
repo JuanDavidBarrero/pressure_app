@@ -39,6 +39,7 @@ dependencies:
   fl_chart: ^0.68.0
   shared_preferences: 2.3.3
   flutter_launcher_icons: ^0.14.1
+  flutter_blue_plus: ^1.15.2
 
 flutter_launcher_icons:
   android: "launcher_icon"
@@ -101,3 +102,5 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
+dependency_overrides:
+  flutter_blue_plus: 1.15.2
