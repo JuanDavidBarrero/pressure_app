@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:pressure_monitor_app/provider/ble_provider.dart';
+import 'package:pressure_monitor_app/service/notification_service.dart';
 import 'package:pressure_monitor_app/shared/app_preferences.dart';
 import 'package:provider/provider.dart';
 import 'package:pressure_monitor_app/components/pressure_gauge.dart';
@@ -18,7 +19,7 @@ class CarScreen extends StatefulWidget {
 class _CarScreenState extends State<CarScreen> {
   Timer? _timer;
   final _random = Random();
-  bool _bleRunning = true; // Estado del BLE
+  bool _bleRunning = true;
 
   @override
   void initState() {
@@ -27,33 +28,75 @@ class _CarScreenState extends State<CarScreen> {
     AppPreferences().getBleRunning().then((value) {
       setState(() {
         _bleRunning = value;
+        if (_bleRunning) {
+          _startTimer();
+        }
       });
     });
+  }
 
+  void _startTimer() {
+    _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 50), (timer) {
       final provider = context.read<CurrentPressureProvider>();
-      provider.updatePressure("frontLeft", _random.nextInt(50).toDouble());
-      provider.updatePressure("frontRight", _random.nextInt(50).toDouble());
-      provider.updatePressure("rearLeft", _random.nextInt(50).toDouble());
-      provider.updatePressure("rearRight", _random.nextInt(50).toDouble());
+      final slider = context.read<SliderPressureProvider>();
+
+      final tireNamesEs = {
+        "frontLeft": "delantera izquierda",
+        "frontRight": "delantera derecha",
+        "rearLeft": "trasera izquierda",
+        "rearRight": "trasera derecha",
+      };
+
+      final pressures = {
+        "frontLeft": _random.nextInt(50).toDouble(),
+        "frontRight": _random.nextInt(50).toDouble(),
+        "rearLeft": _random.nextInt(50).toDouble(),
+        "rearRight": _random.nextInt(50).toDouble(),
+      };
+
+      pressures.forEach((tire, value) {
+        provider.updatePressure(tire, value);
+
+        if (value < slider.range.start) {
+          NotificationService().showNotification(
+            "Presión baja",
+            "La rueda ${tireNamesEs[tire]} tiene BAJA presión (${value.toStringAsFixed(1)} PSI)",
+          );
+        } else if (value > slider.range.end) {
+          NotificationService().showNotification(
+            "Presión alta",
+            "La rueda ${tireNamesEs[tire]} tiene ALTA presión (${value.toStringAsFixed(1)} PSI)",
+          );
+        }
+      });
     });
+  }
+
+  void _stopTimer() {
+    _timer?.cancel();
+    _timer = null;
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _stopTimer();
     super.dispose();
   }
 
   void _toggleBle() async {
     final bleProvider = context.read<BleProvider>();
+
     if (_bleRunning) {
       // bleProvider.stopScan();
       print("BLE detenido");
+      _stopTimer();
     } else {
       bleProvider.printTireDevices();
       print("BLE iniciado");
+      _startTimer();
     }
+
     setState(() {
       _bleRunning = !_bleRunning;
     });
@@ -155,19 +198,17 @@ class _CarScreenState extends State<CarScreen> {
       onPressed: _toggleBle,
       icon: const Icon(
         Icons.power_settings_new,
-        size: 24, // ícono un poco más grande
+        size: 24,
         color: Colors.white,
       ),
       label: Text(
         _bleRunning ? 'Detener lecturas' : 'Iniciar monitoreo',
-        style: const TextStyle(
-            fontSize: 18, color: Colors.white), // texto más grande
+        style: const TextStyle(fontSize: 18, color: Colors.white),
       ),
       style: ElevatedButton.styleFrom(
         backgroundColor:
             _bleRunning ? const Color(0xFF27272A) : const Color(0xFF1173D4),
-        padding: const EdgeInsets.symmetric(
-            horizontal: 36, vertical: 20), // más ancho y alto
+        padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 20),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(40),
         ),

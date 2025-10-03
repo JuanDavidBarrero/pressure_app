@@ -5,6 +5,7 @@ import 'package:pressure_monitor_app/provider/navigation_provider.dart';
 import 'package:pressure_monitor_app/provider/sensor_provider.dart';
 import 'package:pressure_monitor_app/provider/slider_pressure_provider.dart';
 import 'package:pressure_monitor_app/screens/main_screen.dart';
+import 'package:pressure_monitor_app/service/notification_service.dart';
 import 'package:provider/provider.dart';
 
 void main() async {
@@ -13,6 +14,8 @@ void main() async {
   // Crear provider y cargar valores guardados
   final tireProvider = TireSensorProvider();
   await tireProvider.loadSensorsFromPrefs();
+
+  await NotificationService().init();
 
   runApp(
     MultiProvider(
