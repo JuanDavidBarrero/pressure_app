@@ -136,17 +136,20 @@ class BleProvider extends ChangeNotifier {
     stopScan();
     _foundTires.clear();
     notifyListeners();
+
     debugPrint("Iniciando escaneo de lectura continua...");
+
     FlutterBluePlus.startScan(androidUsesFineLocation: true);
+
     final currentProvider =
         Provider.of<CurrentPressureProvider>(context, listen: false);
+
     final slider = Provider.of<SliderPressureProvider>(context, listen: false);
 
     _scanSub = FlutterBluePlus.scanResults.listen((results) {
       for (ScanResult r in results) {
         final deviceId = r.device.remoteId.toString().toUpperCase();
 
-        // Buscar si esta MAC está asociada a una llanta
         final tireEntry = _tireDevices.entries.firstWhere(
           (entry) => entry.value?.toUpperCase() == deviceId,
           orElse: () => const MapEntry('', null),
@@ -165,7 +168,7 @@ class BleProvider extends ChangeNotifier {
           });
 
           if (fullManuf.length >= 7) {
-            // Bytes 4 y 5 = presión
+            // Bytes 3 y 4 = presión
             int pressureRaw = (fullManuf[3] << 8) | fullManuf[4];
             double pressurePsi =
                 pressureRaw / 10.0; // Ajusta según tu escala real
@@ -187,12 +190,12 @@ class BleProvider extends ChangeNotifier {
 
             currentProvider.updatePressure(normalizedTireName, pressurePsi);
 
-            if (pressurePsi < slider.range.start) {
+            if (pressurePsi < slider.range.start && slider.lowAlarm) {
               NotificationService().showNotification(
                 "Presión baja",
                 "La rueda $tireName tiene BAJA presión (${pressurePsi.toStringAsFixed(1)} PSI)",
               );
-            } else if (pressurePsi > slider.range.end) {
+            } else if (pressurePsi > slider.range.end && slider.highAlarm) {
               NotificationService().showNotification(
                 "Presión alta",
                 "La rueda $tireName tiene ALTA presión (${pressurePsi.toStringAsFixed(1)} PSI)",
