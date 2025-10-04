@@ -42,10 +42,10 @@ class CurrentPressureProvider extends ChangeNotifier {
   }
 
   void _loadCurrentPressure() async {
-    final upperLeft = await AppPreferences.getFrontLeftWheel() ?? 0.0;
-    final upperRight = await AppPreferences.getFrontRightWheel() ?? 0.0;
-    final bottomLeft = await AppPreferences.getRearLeftWheel() ?? 0.0;
-    final bottomRight = await AppPreferences.getRearRightWheel() ?? 0.0;
+    final upperLeft = await AppPreferences.getFrontLeftWheel();
+    final upperRight = await AppPreferences.getFrontRightWheel();
+    final bottomLeft = await AppPreferences.getRearLeftWheel();
+    final bottomRight = await AppPreferences.getRearRightWheel();
 
     _pressures["frontLeft"] = upperLeft;
     _pressures["frontRight"] = upperRight;
