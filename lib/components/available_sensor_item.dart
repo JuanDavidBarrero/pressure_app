@@ -63,7 +63,7 @@ class AvailableSensorItem extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Señal: ${sensor.signal}',
+                    'Nombre: ${sensor.signal}',
                     style: TextStyle(
                       color: Colors.grey.shade400,
                       fontSize: 12,

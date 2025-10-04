@@ -1,8 +1,5 @@
-import 'dart:async';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:pressure_monitor_app/provider/ble_provider.dart';
-import 'package:pressure_monitor_app/service/notification_service.dart';
 import 'package:pressure_monitor_app/shared/app_preferences.dart';
 import 'package:provider/provider.dart';
 import 'package:pressure_monitor_app/components/pressure_gauge.dart';
@@ -17,8 +14,6 @@ class CarScreen extends StatefulWidget {
 }
 
 class _CarScreenState extends State<CarScreen> {
-  Timer? _timer;
-  final _random = Random();
   bool _bleRunning = true;
 
   @override
@@ -28,59 +23,13 @@ class _CarScreenState extends State<CarScreen> {
     AppPreferences().getBleRunning().then((value) {
       setState(() {
         _bleRunning = value;
-        if (_bleRunning) {
-          _startTimer();
-        }
+        if (_bleRunning) {}
       });
     });
-  }
-
-  void _startTimer() {
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 50), (timer) {
-      final provider = context.read<CurrentPressureProvider>();
-      final slider = context.read<SliderPressureProvider>();
-
-      final tireNamesEs = {
-        "frontLeft": "delantera izquierda",
-        "frontRight": "delantera derecha",
-        "rearLeft": "trasera izquierda",
-        "rearRight": "trasera derecha",
-      };
-
-      final pressures = {
-        "frontLeft": _random.nextInt(50).toDouble(),
-        "frontRight": _random.nextInt(50).toDouble(),
-        "rearLeft": _random.nextInt(50).toDouble(),
-        "rearRight": _random.nextInt(50).toDouble(),
-      };
-
-      pressures.forEach((tire, value) {
-        provider.updatePressure(tire, value);
-
-        if (value < slider.range.start) {
-          NotificationService().showNotification(
-            "Presión baja",
-            "La rueda ${tireNamesEs[tire]} tiene BAJA presión (${value.toStringAsFixed(1)} PSI)",
-          );
-        } else if (value > slider.range.end) {
-          NotificationService().showNotification(
-            "Presión alta",
-            "La rueda ${tireNamesEs[tire]} tiene ALTA presión (${value.toStringAsFixed(1)} PSI)",
-          );
-        }
-      });
-    });
-  }
-
-  void _stopTimer() {
-    _timer?.cancel();
-    _timer = null;
   }
 
   @override
   void dispose() {
-    _stopTimer();
     super.dispose();
   }
 
@@ -90,11 +39,14 @@ class _CarScreenState extends State<CarScreen> {
     if (_bleRunning) {
       // bleProvider.stopScan();
       print("BLE detenido");
-      _stopTimer();
+      bleProvider.stopScan();
     } else {
-      bleProvider.printTireDevices();
+      print("=====================");
       print("BLE iniciado");
-      _startTimer();
+      print("=====================");
+
+      bleProvider.printTireDevices();
+      bleProvider.startContinuousRead(context);
     }
 
     setState(() {

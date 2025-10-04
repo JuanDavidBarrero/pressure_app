@@ -12,6 +12,11 @@ class AppPreferences {
   static const String _macBottomRightWheelKey = "macBottomRightWheel";
   static const String _macBottomLeftWheelKey = "macBottomLeftWheel";
 
+  static const String _frontLeftWheelKey = "frontLeftWheel";
+  static const String _frontRightWheelKey = "frontRightWheel";
+  static const String _rearLeftWheelKey = "rearLeftWheel";
+  static const String _rearRightWheelKey = "rearRightWheel";
+
   // ---- Setters ----
 
   Future<void> setBleRunning(bool value) async {
@@ -59,6 +64,26 @@ class AppPreferences {
     await prefs.setBool(_alarmNotifyMaxKey, value);
   }
 
+  static Future<void> setFrontLeftWheel(double value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_frontLeftWheelKey, value);
+  }
+
+  static Future<void> setFrontRightWheel(double value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_frontRightWheelKey, value);
+  }
+
+  static Future<void> setRearLeftWheel(double value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_rearLeftWheelKey, value);
+  }
+
+  static Future<void> setRearRightWheel(double value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_rearRightWheelKey, value);
+  }
+
   // ---- Getters ----
   static Future<double> getAlarmThMin() async {
     final prefs = await SharedPreferences.getInstance();
@@ -103,5 +128,25 @@ class AppPreferences {
   Future<bool> getBleRunning() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_bleRunningKey) ?? true; // valor por defecto true
+  }
+
+  static Future<double> getFrontLeftWheel() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getDouble(_frontLeftWheelKey) ?? 0.0;
+  }
+
+  static Future<double> getFrontRightWheel() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getDouble(_frontRightWheelKey) ?? 0.0;
+  }
+
+  static Future<double> getRearLeftWheel() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getDouble(_rearLeftWheelKey) ?? 0.0;
+  }
+
+  static Future<double> getRearRightWheel() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getDouble(_rearRightWheelKey) ?? 0.0;
   }
 }
